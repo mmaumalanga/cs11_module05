@@ -1,0 +1,680 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Module 5: Artificial Intelligence | SJDC</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --blue:#1a4480; --blue-dark:#0f2b52; --blue-light:#eaf0fa;
+  --red:#c8102e; --red-dark:#8f0b20; --amber:#f5a623;
+  --ink:#1b1f2a; --muted:#5b6478; --border:#dbe2f0; --bg:#f6f8fc; --white:#ffffff;
+  --green:#1b7a3d; --green-bg:#e6f6ea; --red-bg:#fdeaec;
+  --purple:#6a1b9a; --purple-bg:#f0e6fa;
+  --radius:12px; --shadow:0 2px 10px rgba(15,43,82,0.08);
+}
+*{box-sizing:border-box;}
+body{ margin:0; font-family:'Inter',system-ui,sans-serif; background:var(--bg); color:var(--ink); line-height:1.55; }
+code, .mono{ font-family:'JetBrains Mono', monospace; }
+
+.site-header{ background:linear-gradient(135deg, var(--blue) 0%, var(--blue-dark) 100%); color:#fff; padding:2.2rem 1.5rem 1.6rem; position:relative; overflow:hidden; }
+.site-header::after{ content:""; position:absolute; inset:0; background-image: radial-gradient(circle at 85% 20%, rgba(200,16,46,0.25), transparent 45%); pointer-events:none; }
+.header-inner{ max-width:1080px; margin:0 auto; position:relative; z-index:1;}
+.eyebrow{ text-transform:uppercase; letter-spacing:0.14em; font-size:0.78rem; font-weight:700; color:#ffd07a; margin:0 0 0.5rem; }
+.site-header h1{ margin:0 0 0.4rem; font-size:2.1rem; font-weight:800; letter-spacing:-0.01em; }
+.site-header p.sub{ margin:0; color:#c9d7ee; font-size:1.02rem; max-width:660px; }
+
+.tabs-wrap{ background:#fff; border-bottom:1px solid var(--border); position:sticky; top:0; z-index:50; box-shadow:0 1px 0 rgba(15,43,82,0.04); }
+.tabs{ max-width:1080px; margin:0 auto; display:flex; gap:0.25rem; overflow-x:auto; padding:0 1rem; }
+.tab-btn{ border:none; background:transparent; font-family:inherit; font-size:0.86rem; font-weight:600; color:var(--muted); padding:1rem 0.8rem; cursor:pointer; border-bottom:3px solid transparent; white-space:nowrap; transition:color .15s, border-color .15s; }
+.tab-btn:hover{ color:var(--blue); }
+.tab-btn.active{ color:var(--blue); border-bottom-color:var(--red); }
+.tab-btn.new-tab::after{ content:"NEW"; font-size:0.58rem; background:var(--red); color:#fff; padding:0.1rem 0.35rem; border-radius:99px; margin-left:0.4rem; vertical-align:middle; font-weight:800; }
+
+main{ max-width:1080px; margin:0 auto; padding:2rem 1.5rem 4rem; }
+.panel{ display:none; animation:fadeIn .25s ease; }
+.panel.active{ display:block; }
+@keyframes fadeIn{ from{opacity:0; transform:translateY(4px);} to{opacity:1; transform:translateY(0);} }
+
+h2.section-title{ font-size:1.5rem; font-weight:800; color:var(--blue-dark); margin:0 0 0.3rem; }
+p.section-lead{ color:var(--muted); margin:0 0 1.6rem; font-size:1rem; max-width:760px; }
+
+.card{ background:#fff; border:1px solid var(--border); border-radius:var(--radius); box-shadow:var(--shadow); padding:1.5rem; margin-bottom:1.25rem; }
+.card h3{ margin:0 0 0.6rem; color:var(--blue-dark); font-size:1.1rem; }
+
+.definition{ background:var(--blue-light); border:1px solid #cddaf2; border-radius:var(--radius); padding:1.1rem 1.3rem; margin-bottom:1.25rem; }
+.definition strong.term{ color:var(--blue-dark); }
+
+.why-box{ background:#fff7ea; border:1px solid #f4dca6; border-left:4px solid var(--amber); border-radius:8px; padding:1rem 1.2rem; margin:1rem 0; font-size:0.95rem; }
+.why-box .label{ font-weight:700; color:#8a5a00; text-transform:uppercase; font-size:0.72rem; letter-spacing:0.08em; margin-bottom:0.3rem; display:block; }
+
+.new-box{ background:var(--purple-bg); border:1px solid #ddc2f0; border-left:4px solid var(--purple); border-radius:8px; padding:1rem 1.2rem; margin:1rem 0; font-size:0.95rem; }
+.new-box .label{ font-weight:700; color:var(--purple); text-transform:uppercase; font-size:0.72rem; letter-spacing:0.08em; margin-bottom:0.3rem; display:block; }
+
+.grid{ display:grid; gap:1rem; }
+.grid.cols-2{ grid-template-columns:repeat(auto-fit, minmax(280px,1fr)); }
+.grid.cols-3{ grid-template-columns:repeat(auto-fit, minmax(200px,1fr)); }
+.grid.cols-4{ grid-template-columns:repeat(auto-fit, minmax(150px,1fr)); }
+.grid.cols-5{ grid-template-columns:repeat(auto-fit, minmax(125px,1fr)); }
+
+.bloom{ display:inline-block; font-size:0.68rem; font-weight:700; letter-spacing:0.06em; text-transform:uppercase; padding:0.22rem 0.55rem; border-radius:99px; margin-bottom:0.5rem; }
+.bloom.remember{ background:#e6f0ff; color:#1a4480; }
+.bloom.understand{ background:#e6f6ea; color:#1b7a3d; }
+.bloom.apply{ background:#fdeee0; color:#b45a00; }
+.bloom.analyze{ background:#fdeaec; color:#8f0b20; }
+.bloom.evaluate{ background:#f0e6fa; color:#6a1b9a; }
+
+table.styled{ width:100%; border-collapse:collapse; font-size:0.92rem; }
+table.styled th{ background:var(--blue); color:#fff; text-align:left; padding:0.6rem 0.8rem; }
+table.styled td{ padding:0.6rem 0.8rem; border-bottom:1px solid var(--border); }
+table.styled tr:nth-child(even) td{ background:#f9fbff; }
+
+.btn{ font-family:inherit; font-weight:700; font-size:0.9rem; padding:0.6rem 1.1rem; border-radius:8px; border:none; cursor:pointer; transition:transform .1s, box-shadow .1s; }
+.btn-primary{ background:var(--blue); color:#fff; }
+.btn-primary:hover{ background:var(--blue-dark); }
+.btn-secondary{ background:#fff; color:var(--blue); border:1.5px solid var(--blue); }
+.btn-secondary:hover{ background:var(--blue-light); }
+.btn:active{ transform:scale(0.98); }
+
+footer{ text-align:center; color:var(--muted); font-size:0.82rem; padding:2rem 1rem 3rem; }
+
+/* Stepper */
+.stepper{ display:flex; flex-wrap:wrap; gap:0.5rem; margin:1rem 0; }
+.step-btn{ flex:1; min-width:110px; border:none; background:var(--blue-light); color:var(--blue-dark); font-family:inherit; font-weight:700; font-size:0.82rem; padding:0.7rem 0.6rem; border-radius:8px; cursor:pointer; transition:all .15s; text-align:center; }
+.step-btn:hover{ background:#dbe6fa; }
+.step-btn.active{ background:var(--blue); color:#fff; }
+.step-btn.purple.active{ background:var(--purple); }
+.step-detail{ background:var(--blue-light); border-radius:10px; padding:1.1rem 1.3rem; font-size:0.92rem; margin-top:0.5rem; }
+.step-detail.purple{ background:var(--purple-bg); }
+
+/* Flip cards */
+.flip-grid{ display:grid; grid-template-columns:repeat(auto-fit, minmax(200px,1fr)); gap:1rem; }
+.flip-card{ perspective:1000px; height:195px; cursor:pointer; }
+.flip-inner{ position:relative; width:100%; height:100%; transition:transform .5s; transform-style:preserve-3d; }
+.flip-card.flipped .flip-inner{ transform:rotateY(180deg); }
+.flip-front, .flip-back{ position:absolute; inset:0; backface-visibility:hidden; border-radius:var(--radius); padding:1.1rem; display:flex; flex-direction:column; justify-content:center; box-shadow:var(--shadow); }
+.flip-front{ background:var(--blue); color:#fff; text-align:center; align-items:center; }
+.flip-front.purple{ background:var(--purple); }
+.flip-front h4{ margin:0; font-size:0.98rem; }
+.flip-front .hint{ font-size:0.7rem; color:#c9d7ee; margin-top:0.5rem; }
+.flip-back{ background:#fff; border:1.5px solid var(--blue); transform:rotateY(180deg); font-size:0.8rem; color:var(--ink); }
+.flip-back.purple{ border-color:var(--purple); }
+.flip-back strong{ color:var(--blue-dark); }
+
+/* Model comparison cards */
+.model-grid{ display:grid; grid-template-columns:repeat(auto-fit, minmax(230px,1fr)); gap:1rem; }
+.model-card{ background:#fff; border:1.5px solid var(--border); border-radius:var(--radius); padding:1.2rem; box-shadow:var(--shadow); }
+.model-card .model-name{ font-family:'Cambria',serif; font-weight:800; font-size:1.15rem; color:var(--blue-dark); margin-bottom:0.2rem; }
+.model-card .model-maker{ font-size:0.78rem; color:var(--muted); margin-bottom:0.7rem; }
+.model-card ul{ margin:0; padding-left:1.1rem; font-size:0.85rem; }
+.model-card li{ margin-bottom:0.3rem; }
+
+/* Accordion */
+.accordion-item{ border:1px solid var(--border); border-radius:10px; margin-bottom:0.6rem; overflow:hidden; }
+.accordion-head{ width:100%; text-align:left; background:#fff; border:none; padding:0.9rem 1.1rem; font-family:inherit; font-weight:700; font-size:0.95rem; color:var(--blue-dark); cursor:pointer; display:flex; justify-content:space-between; align-items:center; }
+.accordion-head:hover{ background:var(--blue-light); }
+.accordion-body{ max-height:0; overflow:hidden; transition:max-height .3s ease; background:#fbfcfe; }
+.accordion-body-inner{ padding:0 1.1rem 1rem; font-size:0.9rem; color:var(--ink); }
+.accordion-item.open .accordion-body{ max-height:320px; }
+.accordion-item.open .chev{ transform:rotate(180deg); }
+.chev{ transition:transform .2s; }
+
+/* Next-word demo */
+.nextword-tool{ margin-top:1rem; }
+.nextword-input{ width:100%; font-family:'JetBrains Mono', monospace; font-size:1rem; padding:0.7rem 0.9rem; border-radius:8px; border:1.5px solid var(--border); }
+.nextword-input:focus{ outline:none; border-color:var(--purple); }
+.nextword-suggestions{ display:flex; gap:0.5rem; flex-wrap:wrap; margin-top:0.8rem; }
+.suggestion-chip{ font-family:'JetBrains Mono', monospace; background:var(--purple-bg); color:var(--purple); border:1.5px solid #ddc2f0; border-radius:99px; padding:0.4rem 0.9rem; font-size:0.85rem; cursor:pointer; font-weight:700; }
+.suggestion-chip:hover{ background:#ddc2f0; }
+
+/* Quiz */
+.quiz-progress{ height:8px; background:var(--border); border-radius:99px; overflow:hidden; margin-bottom:1.5rem; }
+.quiz-progress-fill{ height:100%; background:var(--red); width:0%; transition:width .2s; }
+.quiz-q{ margin-bottom:1.6rem; padding-bottom:1.4rem; border-bottom:1px solid var(--border); }
+.quiz-q:last-of-type{ border-bottom:none; }
+.quiz-q p.qtext{ font-weight:700; margin:0 0 0.7rem; }
+.quiz-opts{ display:flex; flex-direction:column; gap:0.5rem; }
+.quiz-opt{ display:flex; align-items:center; gap:0.6rem; padding:0.55rem 0.8rem; border:1.5px solid var(--border); border-radius:8px; cursor:pointer; font-size:0.92rem; transition:border-color .15s, background .15s; }
+.quiz-opt:hover{ border-color:var(--blue); }
+.quiz-opt input{ accent-color:var(--blue); }
+.quiz-opt.correct{ border-color:var(--green); background:var(--green-bg); }
+.quiz-opt.incorrect{ border-color:var(--red); background:var(--red-bg); }
+.quiz-score-box{ background:var(--blue-dark); color:#fff; border-radius:var(--radius); padding:1.5rem; text-align:center; margin-bottom:1.5rem; display:none; }
+.quiz-score-box .big{ font-size:2.4rem; font-weight:800; color:#ffd07a; }
+
+/* Reflection */
+textarea.reflect{ width:100%; min-height:110px; font-family:'Inter',sans-serif; font-size:0.92rem; padding:0.8rem; border-radius:8px; border:1.5px solid var(--border); resize:vertical; }
+textarea.reflect:focus{ outline:none; border-color:var(--blue); }
+.model-answer{ display:none; margin-top:0.7rem; background:var(--blue-light); border-radius:8px; padding:0.9rem 1.1rem; font-size:0.9rem; }
+
+@media (max-width:640px){ .site-header h1{ font-size:1.6rem; } }
+</style>
+</head>
+<body>
+
+<header class="site-header">
+  <div class="header-inner">
+    <p class="eyebrow">Module 5 &middot; Interactive Learning Activity</p>
+    <h1>Artificial Intelligence</h1>
+    <p class="sub">From expert systems to today's chatbots &mdash; explore how AI works, its major applications, and the generative AI tools reshaping how we work. San Joaquin Delta College.</p>
+  </div>
+</header>
+
+<div class="tabs-wrap">
+  <nav class="tabs" id="tabNav">
+    <button class="tab-btn active" data-tab="overview">Overview</button>
+    <button class="tab-btn" data-tab="lesson1">5.1 AI Foundations</button>
+    <button class="tab-btn" data-tab="lesson2">5.2 AI Applications</button>
+    <button class="tab-btn new-tab" data-tab="lesson3">5.3 Generative AI &amp; LLMs</button>
+    <button class="tab-btn" data-tab="practice">Practice Quiz</button>
+    <button class="tab-btn" data-tab="reflect">Reflection</button>
+  </nav>
+</div>
+
+<main>
+  <!-- ================= OVERVIEW ================= -->
+  <section class="panel active" id="overview">
+    <h2 class="section-title">Where We're Headed</h2>
+    <p class="section-lead">Artificial intelligence has moved from research labs to everyday life &mdash; from spell-check to self-driving cars to chatbots that can write, code, and reason. This module covers the classic foundations of AI, its major applications, and the generative AI boom reshaping the field today.</p>
+
+    <div class="definition">
+      <strong class="term">Artificial intelligence (AI)</strong> refers to the art and science of creating computer systems that simulate human thought and behavior.
+    </div>
+
+    <div class="grid cols-4">
+      <div class="card">
+        <span class="bloom remember">Remember</span>
+        <h3>5.1 &middot; AI Foundations</h3>
+        <p style="font-size:0.86rem; color:var(--muted); margin:0;">Conventional AI, expert systems, neural networks, the Turing Test.</p>
+      </div>
+      <div class="card">
+        <span class="bloom understand">Understand</span>
+        <h3>5.2 &middot; AI Applications</h3>
+        <p style="font-size:0.86rem; color:var(--muted); margin:0;">Robotics, autonomous vehicles, computer vision, NLP.</p>
+      </div>
+      <div class="card" style="border-color:#ddc2f0;">
+        <span class="bloom evaluate">Evaluate</span>
+        <h3>5.3 &middot; Generative AI <span style="color:var(--purple); font-size:0.7rem; font-weight:800;">NEW</span></h3>
+        <p style="font-size:0.86rem; color:var(--muted); margin:0;">Machine learning, deep learning, ChatGPT, Claude, Grok, and RAG.</p>
+      </div>
+      <div class="card">
+        <span class="bloom apply">Apply</span>
+        <h3>Practice &amp; Reflect</h3>
+        <p style="font-size:0.86rem; color:var(--muted); margin:0;">Self-check quiz and discussion prompts.</p>
+      </div>
+    </div>
+
+    <div class="why-box">
+      <span class="label">Why This Matters</span>
+      Most of us use AI every day without noticing &mdash; search suggestions, spam filters, face tagging in photos, and now conversational assistants like ChatGPT and Claude. Understanding how these systems actually work helps you use them more effectively, and more critically.
+    </div>
+
+    <div class="new-box">
+      <span class="label">What's New in This Version</span>
+      The original Module 5 reading was written before today's generative AI boom. Tab 5.3, <strong>Generative AI &amp; LLMs</strong>, has been added to bring the module up to date with machine learning, deep learning, large language models, and tools like ChatGPT, Claude, Grok, and retrieval-augmented generation (RAG).
+    </div>
+
+    <h3 style="margin-top:1.5rem; color:var(--blue-dark);">How to Use This Activity</h3>
+    <ul style="font-size:0.92rem; color:var(--ink);">
+      <li>Work through the tabs in order.</li>
+      <li>Try the AI methodology explorer, the app flip cards, the LLM comparison cards, and the RAG stepper.</li>
+      <li>Finish with the <strong>Practice Quiz</strong> to self-check, then <strong>Reflection</strong> for deeper thinking.</li>
+    </ul>
+  </section>
+  <!-- ================= LESSON 5.1 ================= -->
+  <section class="panel" id="lesson1">
+    <h2 class="section-title">5.1 &middot; The Development of Artificial Intelligence</h2>
+    <p class="section-lead">The methodologies researchers use to build "intelligent" software.</p>
+
+    <div class="card">
+      <h3>Two Families of AI Methodology (click to expand)</h3>
+      <div id="accordionMethod">
+        <div class="accordion-item">
+          <button class="accordion-head">Conventional AI (Symbolic / "Neat" AI) <span class="chev">&#9660;</span></button>
+          <div class="accordion-body"><div class="accordion-body-inner">Relies on the programmer to instill logical rules directly. Includes <strong>expert systems</strong> (encode a human expert's rules of thumb), <strong>case-based reasoning</strong> (retrieve-reuse-revise-retain past solutions), and <strong>Bayesian networks</strong> (graphical models of probability and dependency, used in missile defense and medical diagnosis).</div></div>
+        </div>
+        <div class="accordion-item">
+          <button class="accordion-head">Computational Intelligence <span class="chev">&#9660;</span></button>
+          <div class="accordion-body"><div class="accordion-body-inner">Sets up a system that develops intelligence itself through an iterative process, rather than being told the rules. Includes <strong>fuzzy logic</strong> (reasoning with approximate, not precise, values), <strong>evolutionary computation</strong> (genetic algorithms that "survive" the fittest solution), and <strong>neural networks</strong>, which simulate neurons in the human brain.</div></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="grid cols-2">
+      <div class="card">
+        <h3>Expert Systems</h3>
+        <p style="font-size:0.9rem;">Programmed to function like a human expert in a narrow field, using <strong>heuristics</strong> (rules of thumb) to reach conclusions. Used for medical diagnosis, tax preparation software, and mechanical-failure diagnosis.</p>
+      </div>
+      <div class="card">
+        <h3>Neural Networks</h3>
+        <p style="font-size:0.9rem;">Software that simulates neurons, learning by adjusting the strength of connections based on how close its output gets to a desired result &mdash; similar to how a child learns through repetition. Excels at pattern recognition.</p>
+      </div>
+    </div>
+
+    <div class="why-box">
+      <span class="label">Why This Matters</span>
+      <strong>Deep learning</strong> uses many layers of these simulated neurons, each layer building on the last to tackle more complex problems. It's the technique behind Google DeepMind's Go-playing algorithm &mdash; and, as you'll see in tab 5.3, behind today's large language models too.
+    </div>
+
+    <div class="grid cols-2">
+      <div class="card">
+        <h3>The Turing Test</h3>
+        <p style="font-size:0.9rem;">Proposed by Alan Turing in 1950: a human judge has a natural-language conversation with a human and a machine. If the judge can't reliably tell which is which, the machine passes. Passing doesn't settle the debate &mdash; some argue clever language use isn't the same as intelligence.</p>
+      </div>
+      <div class="card">
+        <h3>The Singularity</h3>
+        <p style="font-size:0.9rem;">A hypothetical future point when computers exceed human intelligence, coined by Vernor Vinge and popularized by Ray Kurzweil. Tied to Moore's Law: as processing power keeps growing exponentially, some predict machines will eventually out-think their creators.</p>
+      </div>
+    </div>
+  </section>
+  <!-- ================= LESSON 5.2 ================= -->
+  <section class="panel" id="lesson2">
+    <h2 class="section-title">5.2 &middot; Applications of Artificial Intelligence</h2>
+    <p class="section-lead">Where AI methodologies show up in the real world. Click each card to flip it.</p>
+
+    <div class="flip-grid">
+      <div class="flip-card"><div class="flip-inner">
+        <div class="flip-front"><h4>Robotics</h4><div class="hint">Click to flip</div></div>
+        <div class="flip-back"><strong>Mechanical devices for precise, tedious, or hazardous work</strong> &mdash; the "three Ds": dull, dirty, dangerous. From industrial assembly arms to surgical robots to bomb-disposal units.</div>
+      </div></div>
+      <div class="flip-card"><div class="flip-inner">
+        <div class="flip-front"><h4>Autonomous Vehicles</h4><div class="hint">Click to flip</div></div>
+        <div class="flip-back">Cars, trucks, drones, and boats that navigate without a human operator. Promise fewer accidents from human error, but raise new legal and ethical questions.</div>
+      </div></div>
+      <div class="flip-card"><div class="flip-inner">
+        <div class="flip-front"><h4>Computer Vision</h4><div class="hint">Click to flip</div></div>
+        <div class="flip-back">Combines cameras/scanners with AI so computers can interpret images &mdash; used in medical imaging, security face recognition, and guiding Mars rovers.</div>
+      </div></div>
+      <div class="flip-card"><div class="flip-inner">
+        <div class="flip-front"><h4>Natural Language Processing</h4><div class="hint">Click to flip</div></div>
+        <div class="flip-back">Lets computers generate and understand human language &mdash; powers speech recognition, dictation software, and (as you'll see next) today's chatbots.</div>
+      </div></div>
+      <div class="flip-card"><div class="flip-inner">
+        <div class="flip-front"><h4>Pattern Recognition</h4><div class="hint">Click to flip</div></div>
+        <div class="flip-back">Trains systems to spot patterns in data &mdash; handwriting recognition, facial recognition, fingerprint (biometric) authentication, and fraud detection in big data.</div>
+      </div></div>
+      <div class="flip-card"><div class="flip-inner">
+        <div class="flip-front"><h4>Personal Digital Assistants</h4><div class="hint">Click to flip</div></div>
+        <div class="flip-back">Siri, Cortana, Alexa, and Google Assistant use NLP to answer questions and complete tasks by querying cloud-based AI services.</div>
+      </div></div>
+      <div class="flip-card"><div class="flip-inner">
+        <div class="flip-front"><h4>Context-Aware Computing</h4><div class="hint">Click to flip</div></div>
+        <div class="flip-back">Software that adapts to your location, time, and behavior patterns &mdash; like a bank flagging an unusual purchase, or a phone unlocking based on a "trust score" instead of a password.</div>
+      </div></div>
+    </div>
+
+    <div class="why-box" style="margin-top:1.25rem;">
+      <span class="label">Consider This</span>
+      As driverless cars enter the market, how should they be programmed to make split-second choices in life-or-death situations? Should an AI ever be the one deciding who is protected in an unavoidable accident?
+    </div>
+  </section>
+  <!-- ================= LESSON 5.3 (NEW) ================= -->
+  <section class="panel" id="lesson3">
+    <h2 class="section-title">5.3 &middot; Generative AI &amp; Large Language Models <span style="color:var(--purple); font-size:0.9rem; font-weight:800; vertical-align:middle;">NEW</span></h2>
+    <p class="section-lead">Since this module's original reading was written, AI has changed dramatically. This section brings you up to speed on machine learning, deep learning, generative AI, and the chatbots making headlines today.</p>
+
+    <div class="card">
+      <h3>How the Pieces Fit Together</h3>
+      <p style="font-size:0.88rem; color:var(--muted); margin-bottom:1rem;">Each term below is a more specific slice of the one before it.</p>
+      <div class="grid cols-4">
+        <div class="model-card" style="background:var(--blue-dark); color:#fff;">
+          <div class="model-name" style="color:#fff;">AI</div>
+          <p style="font-size:0.82rem; margin:0;">Any system designed to simulate human thought or behavior. The broadest category &mdash; includes everything in Lessons 5.1 and 5.2.</p>
+        </div>
+        <div class="model-card" style="background:#274d85; color:#fff;">
+          <div class="model-name" style="color:#fff;">Machine Learning</div>
+          <p style="font-size:0.82rem; margin:0;">AI systems that learn patterns from data instead of following hand-written rules. This is what "computational intelligence" in 5.1 was describing.</p>
+        </div>
+        <div class="model-card" style="background:#3a5fa0; color:#fff;">
+          <div class="model-name" style="color:#fff;">Deep Learning</div>
+          <p style="font-size:0.82rem; margin:0;">Machine learning using neural networks with many stacked layers, letting the system learn increasingly abstract patterns from huge amounts of data.</p>
+        </div>
+        <div class="model-card" style="background:var(--purple); color:#fff;">
+          <div class="model-name" style="color:#fff;">Generative AI</div>
+          <p style="font-size:0.82rem; margin:0;">Deep learning models trained to <em>create</em> new content &mdash; text, images, audio, code &mdash; rather than just classify or predict a label.</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="grid cols-2">
+      <div class="card">
+        <h3>Machine Learning vs. Traditional Programming</h3>
+        <table class="styled">
+          <tr><th></th><th>Traditional</th><th>Machine Learning</th></tr>
+          <tr><td>Input</td><td>Rules + data</td><td>Data + desired outcomes</td></tr>
+          <tr><td>Output</td><td>Answers</td><td>The rules themselves</td></tr>
+          <tr><td>Improves by</td><td>A programmer rewriting code</td><td>Training on more/better data</td></tr>
+        </table>
+      </div>
+      <div class="card">
+        <h3>Deep Learning in Plain Terms</h3>
+        <p style="font-size:0.9rem;">A deep learning model is organized in layers, like the neural networks from Lesson 5.1, but with many more of them. Early layers might detect simple patterns (edges in an image, common letter pairs in text); later layers combine those into more abstract concepts (faces, words, meaning). More layers plus more training data has been the recipe behind most recent AI breakthroughs.</p>
+      </div>
+    </div>
+
+    <div class="card">
+      <h3>Large Language Models (LLMs)</h3>
+      <div class="definition" style="margin-bottom:1rem;">
+        <strong class="term">Large Language Model:</strong> a deep learning model trained on massive amounts of text to predict what word (or word-fragment, called a <em>token</em>) should come next in a sequence &mdash; and, in doing so, learns grammar, facts, and reasoning patterns.
+      </div>
+      <p style="font-size:0.88rem; color:var(--muted);">Try it yourself: click a starting phrase, then keep clicking the next word a simple model might predict.</p>
+      <div class="nextword-tool">
+        <div id="nextwordDisplay" class="nextword-input" style="min-height:1.2rem;">The weather today is</div>
+        <div class="nextword-suggestions" id="nextwordChips"></div>
+        <button class="btn btn-secondary" style="margin-top:0.8rem;" onclick="resetNextWord()">Start Over</button>
+      </div>
+      <p style="font-size:0.78rem; color:var(--muted); margin-top:0.8rem;">Real LLMs choose from among tens of thousands of possible next tokens, weighted by probability learned from billions of words of training text &mdash; this demo just shows the basic idea with a tiny, hand-built word list.</p>
+    </div>
+
+    <div class="card">
+      <h3>Meet the Chatbots</h3>
+      <p style="font-size:0.88rem; color:var(--muted); margin-bottom:1rem;">All of these are LLM-based conversational assistants, but each was built by a different company with different priorities.</p>
+      <div class="model-grid">
+        <div class="model-card">
+          <div class="model-name">ChatGPT</div>
+          <div class="model-maker">OpenAI &middot; launched November 2022</div>
+          <ul>
+            <li>Popularized mainstream conversational generative AI</li>
+            <li>Widely integrated into Microsoft products (Copilot)</li>
+            <li>Supports text, image, and voice interaction</li>
+          </ul>
+        </div>
+        <div class="model-card">
+          <div class="model-name">Claude</div>
+          <div class="model-maker">Anthropic</div>
+          <ul>
+            <li>Built around a safety-first design approach ("Constitutional AI")</li>
+            <li>Emphasizes being helpful, honest, and harmless</li>
+            <li>Available via chat, API, and productivity integrations</li>
+          </ul>
+        </div>
+        <div class="model-card">
+          <div class="model-name">Grok</div>
+          <div class="model-maker">xAI</div>
+          <ul>
+            <li>Built by Elon Musk's AI company, integrated with X (Twitter)</li>
+            <li>Marketed with a more irreverent, real-time conversational style</li>
+            <li>Draws on live data from the X platform</li>
+          </ul>
+        </div>
+      </div>
+      <p style="font-size:0.8rem; color:var(--muted); margin-top:1rem;">Many other LLMs exist too &mdash; Google's Gemini, Meta's Llama (open-source), and others &mdash; each with different strengths, costs, and access models.</p>
+    </div>
+
+  <div class="card">
+    <h3>Retrieval-Augmented Generation (RAG)</h3>
+    <div class="definition" style="margin-bottom:1rem;">
+      <strong class="term">RAG:</strong> a technique that connects an LLM to an outside source of information &mdash; a search engine, database, or document library &mdash; so it can pull in specific, current facts before generating its answer, instead of relying only on what it memorized during training.
+    </div>
+    <p style="font-size:0.88rem; color:var(--muted);">Click through the four steps:</p>
+    <div class="stepper" id="ragStepper">
+      <button class="step-btn purple" data-step="query">1. Query</button>
+      <button class="step-btn purple" data-step="retrieve">2. Retrieve</button>
+      <button class="step-btn purple" data-step="augment">3. Augment</button>
+      <button class="step-btn purple" data-step="generate">4. Generate</button>
+    </div>
+    <div class="step-detail purple" id="ragDetail">Click a step above to see what happens there.</div>
+    <p style="font-size:0.85rem; margin-top:1rem;">This is why an AI assistant can search the web or look through your uploaded documents: it isn't relying on memory alone, it's retrieving fresh, relevant text and then writing an answer grounded in that text &mdash; which helps reduce made-up answers and lets it discuss things that happened after its training ended.</p>
+  </div>
+
+  <div class="card">
+    <h3>AI Literacy: Know the Limits</h3>
+    <div class="grid cols-2">
+      <div>
+        <span class="bloom analyze">Analyze</span>
+        <p style="font-size:0.88rem;"><strong class="term">Hallucination:</strong> an LLM can generate text that sounds confident and fluent but is factually wrong &mdash; because it's predicting plausible-sounding text, not looking up guaranteed facts (unless it's using RAG or a tool to check).</p>
+      </div>
+      <div>
+        <span class="bloom analyze">Analyze</span>
+        <p style="font-size:0.88rem;"><strong class="term">Training data &amp; bias:</strong> a model only knows patterns from the text it was trained on, which has a cutoff date and can reflect biases present in that data.</p>
+      </div>
+    </div>
+    <p style="font-size:0.85rem; margin-top:0.8rem; color:var(--muted);">Good practice: treat an AI chatbot like a knowledgeable but sometimes-wrong collaborator &mdash; verify important facts, especially numbers, quotes, and citations.</p>
+  </div>
+
+  <div class="card">
+    <h3>Prompt Engineering Basics</h3>
+    <p style="font-size:0.88rem; color:var(--muted); margin-bottom:0.8rem;">A "prompt" is just the instructions you give an AI model. Better prompts tend to:</p>
+    <table class="styled">
+      <tr><th>Tip</th><th>Example</th></tr>
+      <tr><td>Be specific about the goal</td><td>"Summarize this in 3 bullet points for a 10th grader" beats "summarize this"</td></tr>
+      <tr><td>Give context</td><td>Explain who the audience is, or paste in relevant background</td></tr>
+      <tr><td>Ask for a format</td><td>"Put this in a table" or "respond in under 100 words"</td></tr>
+      <tr><td>Iterate</td><td>Treat the first answer as a draft, and ask for revisions</td></tr>
+    </table>
+  </div>
+
+  <div class="new-box">
+    <span class="label">Ethical Considerations (connects to Module 2)</span>
+    Generative AI raises many of the same ethics questions from earlier in this course: Who owns AI-generated content? Should students disclose when they use AI for schoolwork? What happens to jobs that involve tasks AI can now do? These are active, unsettled debates &mdash; not just historical case studies.
+  </div>
+
+  </section>
+  <!-- ================= PRACTICE QUIZ ================= -->
+  <section class="panel" id="practice">
+    <h2 class="section-title">Practice Quiz</h2>
+    <p class="section-lead">12 self-check questions covering AI foundations, applications, and generative AI. Choose an answer for each, then submit to see your score and correct answers.</p>
+
+    <div class="quiz-progress"><div class="quiz-progress-fill" id="quizProgress"></div></div>
+    <div class="quiz-score-box" id="quizScoreBox">
+      <div style="color:#c9d7ee; font-size:0.78rem; text-transform:uppercase; letter-spacing:0.06em;">Your Score</div>
+      <div class="big" id="quizScoreText">0 / 12</div>
+    </div>
+
+    <div id="quizForm"></div>
+    <button class="btn btn-primary" id="quizSubmitBtn" onclick="submitQuiz()">Submit Answers</button>
+    <button class="btn btn-secondary" id="quizResetBtn" onclick="resetQuiz()" style="display:none; margin-left:0.5rem;">Try Again</button>
+  </section>
+
+  <!-- ================= REFLECTION ================= -->
+  <section class="panel" id="reflect">
+    <h2 class="section-title">Reflection</h2>
+    <p class="section-lead">AI raises questions with no settled answers. Write down your own thinking, then compare with a model response if you'd like.</p>
+
+    <div class="card">
+      <span class="bloom evaluate">Evaluate</span>
+      <h3>Should students be required to disclose when they've used an AI chatbot for schoolwork?</h3>
+      <textarea class="reflect" id="reflect1" placeholder="Type your thoughts here..."></textarea>
+      <button class="btn btn-secondary" style="margin-top:0.6rem;" onclick="toggleModel('model1')">Show a Model Response</button>
+      <div class="model-answer" id="model1">Strong answers distinguish between different uses of AI &mdash; brainstorming ideas versus generating final text word-for-word &mdash; and consider what disclosure actually accomplishes: is it about honesty, about verifying the student learned the material, or both?</div>
+    </div>
+
+    <div class="card">
+      <span class="bloom analyze">Analyze</span>
+      <h3>An LLM without RAG might not know about events after its training cutoff, and can "hallucinate" facts. Given that, when should you trust an AI chatbot's answer, and when should you double-check it?</h3>
+      <textarea class="reflect" id="reflect2" placeholder="Type your thoughts here..."></textarea>
+      <button class="btn btn-secondary" style="margin-top:0.6rem;" onclick="toggleModel('model2')">Show a Model Response</button>
+      <div class="model-answer" id="model2">Good answers separate low-stakes, easily-verified requests (drafting an email, explaining a concept you already partly understand) from high-stakes or highly specific claims (medical advice, legal facts, exact statistics, direct quotes) that deserve independent verification.</div>
+    </div>
+
+    <div class="card">
+      <span class="bloom evaluate">Evaluate</span>
+      <h3>The original 1956 goal of AI research was to build machines that think like humans. Have today's LLMs achieved that, or done something different?</h3>
+      <textarea class="reflect" id="reflect3" placeholder="Type your thoughts here..."></textarea>
+      <button class="btn btn-secondary" style="margin-top:0.6rem;" onclick="toggleModel('model3')">Show a Model Response</button>
+      <div class="model-answer" id="model3">Consider the Turing Test framing from 5.1: LLMs can produce fluent, human-like conversation, which is different from claiming they "think" or are conscious the way humans are. Many researchers argue convincingly humanlike output and genuine understanding are not necessarily the same thing.</div>
+    </div>
+  </section>
+
+</main>
+
+<footer>
+  Module 5: Artificial Intelligence &middot; San Joaquin Delta College &middot; Interactive Learning Activity
+</footer>
+
+<script>
+/* ---------- Tab switching ---------- */
+document.querySelectorAll('.tab-btn').forEach(btn => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+    document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+    btn.classList.add('active');
+    document.getElementById(btn.dataset.tab).classList.add('active');
+    window.scrollTo({top:0, behavior:'smooth'});
+  });
+});
+
+/* ---------- Accordion ---------- */
+document.querySelectorAll('.accordion-head').forEach(head => {
+  head.addEventListener('click', () => {
+    head.parentElement.classList.toggle('open');
+  });
+});
+
+/* ---------- Flip cards ---------- */
+document.querySelectorAll('.flip-card').forEach(card => {
+  card.addEventListener('click', () => card.classList.toggle('flipped'));
+});
+
+/* ---------- RAG Stepper ---------- */
+const ragData = {
+  query: "A user asks a question, e.g. \u201cWhat were our company's Q3 sales numbers?\u201d The LLM alone has no idea \u2014 that data was never in its training set.",
+  retrieve: "The system searches an outside source (a database, document library, or the web) for text relevant to the question, such as the actual Q3 sales report.",
+  augment: "The retrieved text is inserted into the prompt alongside the original question, giving the LLM real, specific source material to work from.",
+  generate: "The LLM writes its answer using both its general language ability and the retrieved facts \u2014 producing a response that's grounded in real, current information instead of guesswork."
+};
+document.querySelectorAll('#ragStepper .step-btn').forEach(btn => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('#ragStepper .step-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    document.getElementById('ragDetail').innerHTML = '<strong>' + btn.textContent + ':</strong> ' + ragData[btn.dataset.step];
+  });
+});
+
+/* ---------- Next-word demo ---------- */
+const nextWordMap = {
+  "the weather today is": ["sunny", "cold", "unpredictable", "warm"],
+  "sunny": ["and", "with", "today"],
+  "cold": ["and", "outside", "this"],
+  "unpredictable": ["this", "and", "here"],
+  "warm": ["and", "for", "today"],
+  "and": ["breezy", "mild", "clear", "humid"],
+  "breezy": ["with", "today", "."],
+  "mild": ["for", "today", "."],
+  "clear": ["skies", "today", "."],
+  "humid": ["with", "today", "."],
+  "with": ["a", "some", "light"],
+  "a": ["chance", "slight", "high"],
+  "some": ["clouds", "rain", "sunshine"],
+  "light": ["rain", "wind", "clouds"],
+  "chance": ["of", "for"],
+  "of": ["rain", "snow", "storms"],
+  "rain": ["later", "tonight", "in the afternoon"],
+  "outside": ["today", "this morning"],
+  "this": ["morning", "afternoon", "week"],
+  "today": ["with", "and", "before"],
+  "for": ["the", "most", "today"],
+  "skies": ["and", "with", "today"]
+};
+let nextWordState = ["the weather today is"];
+function renderNextWord(){
+  document.getElementById('nextwordDisplay').textContent = nextWordState.join(' ');
+  const lastWord = nextWordState[nextWordState.length - 1].toLowerCase();
+  const options = nextWordMap[lastWord] || ["(end of demo \u2014 click Start Over)"];
+  const chipsDiv = document.getElementById('nextwordChips');
+  chipsDiv.innerHTML = '';
+  options.forEach(opt => {
+    const chip = document.createElement('button');
+    chip.className = 'suggestion-chip';
+    chip.textContent = opt;
+    chip.onclick = () => {
+      nextWordState.push(opt);
+      renderNextWord();
+    };
+    chipsDiv.appendChild(chip);
+  });
+}
+function resetNextWord(){
+  nextWordState = ["the weather today is"];
+  renderNextWord();
+}
+renderNextWord();
+
+/* ---------- Reflection model answers ---------- */
+function toggleModel(id){
+  const el = document.getElementById(id);
+  el.style.display = (el.style.display === 'block') ? 'none' : 'block';
+}
+
+/* ---------- Practice Quiz ---------- */
+const quizData = [
+  { q:"Which term describes AI methodologies where the programmer instills the software with logical rules directly?", opts:["Computational intelligence","Conventional AI","Generative AI","Deep learning"], a:1 },
+  { q:"An expert system is best described as:", opts:["A robot that repairs other computers","Software programmed to function like a human expert in a narrow field", "A type of computer virus","A network security protocol"], a:1 },
+  { q:"The Turing Test evaluates whether a machine:", opts:["Can perform arithmetic faster than a human","Can fool a human judge into thinking it's human in conversation","Can lift heavy objects","Can store more data than a human brain"], a:1 },
+  { q:"Which AI application area is most directly responsible for letting Siri or Alexa understand spoken questions?", opts:["Computer vision","Natural language processing","Robotics","Pattern recognition"], a:1 },
+  { q:"Machine learning differs from traditional programming mainly because:", opts:["It requires no computer hardware","It learns patterns from data instead of following hand-written rules","It only works on mobile devices","It cannot make mistakes"], a:1 },
+  { q:"Deep learning gets its name from:", opts:["How expensive the hardware is","Using many stacked layers in a neural network","How deeply the code is encrypted","The depth of the training dataset's file storage"], a:1 },
+  { q:"Generative AI is defined by its ability to:", opts:["Classify photos into categories","Create new content such as text, images, or code","Store data more efficiently","Run faster than traditional software"], a:1 },
+  { q:"ChatGPT was developed by:", opts:["Anthropic","xAI","OpenAI","Google"], a:2 },
+  { q:"Claude, developed by Anthropic, is particularly known for emphasizing:", opts:["Being the fastest chatbot available","A safety-focused design approach","Only working on X (Twitter)","Being open-source"], a:1 },
+  { q:"RAG (Retrieval-Augmented Generation) is used to:", opts:["Make an LLM run on less powerful hardware","Give an LLM access to outside, current, or specific information before it answers","Compress images for faster loading","Translate text between languages"], a:1 },
+  { q:"When an LLM confidently states something that is factually incorrect, this is called:", opts:["A hallucination","A firewall breach","A syntax error","Overclocking"], a:0 },
+  { q:"Which of these is good prompt-engineering practice?", opts:["Being as vague as possible","Giving context, a clear goal, and a desired format","Never asking for revisions","Avoiding any examples"], a:1 },
+];
+
+function renderQuiz(){
+  const form = document.getElementById('quizForm');
+  form.innerHTML = '';
+  quizData.forEach((item, i) => {
+    const qDiv = document.createElement('div');
+    qDiv.className = 'quiz-q';
+    qDiv.innerHTML = '<p class="qtext">' + (i+1) + '. ' + item.q + '</p>';
+    const optsDiv = document.createElement('div');
+    optsDiv.className = 'quiz-opts';
+    item.opts.forEach((opt, j) => {
+      const label = document.createElement('label');
+      label.className = 'quiz-opt';
+      label.id = 'q' + i + 'opt' + j;
+      label.innerHTML = '<input type="radio" name="q' + i + '" value="' + j + '"> ' + opt;
+      optsDiv.appendChild(label);
+    });
+    qDiv.appendChild(optsDiv);
+    form.appendChild(qDiv);
+  });
+  updateQuizProgress();
+  form.addEventListener('change', updateQuizProgress);
+}
+
+function updateQuizProgress(){
+  let answered = 0;
+  quizData.forEach((item, i) => {
+    if (document.querySelector('input[name="q' + i + '"]:checked')) answered++;
+  });
+  document.getElementById('quizProgress').style.width = (answered / quizData.length * 100) + '%';
+}
+
+function submitQuiz(){
+  let score = 0;
+  quizData.forEach((item, i) => {
+    const selected = document.querySelector('input[name="q' + i + '"]:checked');
+    const selVal = selected ? parseInt(selected.value, 10) : -1;
+    for (let j = 0; j < item.opts.length; j++) {
+      const optEl = document.getElementById('q' + i + 'opt' + j);
+      optEl.classList.remove('correct','incorrect');
+      if (j === item.a) optEl.classList.add('correct');
+      else if (j === selVal) optEl.classList.add('incorrect');
+    }
+    if (selVal === item.a) score++;
+  });
+  document.getElementById('quizScoreBox').style.display = 'block';
+  document.getElementById('quizScoreText').textContent = score + ' / ' + quizData.length;
+  document.getElementById('quizSubmitBtn').style.display = 'none';
+  document.getElementById('quizResetBtn').style.display = 'inline-block';
+  document.querySelectorAll('#quizForm input[type=radio]').forEach(r => r.disabled = true);
+  window.scrollTo({top: document.getElementById('quizScoreBox').offsetTop - 100, behavior:'smooth'});
+}
+
+function resetQuiz(){
+  document.getElementById('quizScoreBox').style.display = 'none';
+  document.getElementById('quizSubmitBtn').style.display = 'inline-block';
+  document.getElementById('quizResetBtn').style.display = 'none';
+  renderQuiz();
+}
+
+renderQuiz();
+</script>
+</body>
+</html>
